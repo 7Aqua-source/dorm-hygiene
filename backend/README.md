@@ -199,4 +199,6 @@ pwsh -File 接口自动验证脚本.ps1
 
 ## 12. 项目 Git 地址
 
-待填写：`https://<你的代码托管地址>/edu-nxu/dorm-hygiene`
+https://github.com/7Aqua-source/dorm-hygiene
+
+仓库同时包含 `backend`（本工程）与 `frontend`（uni-app App）：克隆后在 IDEA 打开 `backend/pom.xml`，在 HBuilderX 打开 `frontend` 目录即可。
