@@ -1,0 +1,80 @@
+{
+	"pages": [
+		{
+			"path": "pages/login/login",
+			"style": {
+				"navigationBarTitleText": "登录"
+			}
+		},
+		{
+			"path": "pages/tasks/tasks",
+			"style": {
+				"navigationBarTitleText": "检查任务",
+				"enablePullDownRefresh": true,
+				"onReachBottomDistance": 80
+			}
+		},
+		{
+			"path": "pages/records/records",
+			"style": {
+				"navigationBarTitleText": "检查记录",
+				"enablePullDownRefresh": true,
+				"onReachBottomDistance": 80
+			}
+		},
+		{
+			"path": "pages/mine/mine",
+			"style": {
+				"navigationBarTitleText": "我的"
+			}
+		},
+		{
+			"path": "pages/record-detail/record-detail",
+			"style": {
+				"navigationBarTitleText": "记录详情"
+			}
+		},
+		{
+			"path": "pages/check-edit/check-edit",
+			"style": {
+				"navigationBarTitleText": "卫生打分"
+			}
+		},
+		{
+			"path": "pages/stats/stats",
+			"style": {
+				"navigationBarTitleText": "排名统计"
+			}
+		}
+	],
+	"tabBar": {
+		"color": "#8a8f99",
+		"selectedColor": "#2f6bff",
+		"backgroundColor": "#ffffff",
+		"borderStyle": "black",
+		"list": [
+			{
+				"pagePath": "pages/tasks/tasks",
+				"text": "任务"
+			},
+			{
+				"pagePath": "pages/records/records",
+				"text": "记录"
+			},
+			{
+				"pagePath": "pages/mine/mine",
+				"text": "我的"
+			}
+		]
+	},
+	"globalStyle": {
+		"navigationBarTextStyle": "black",
+		"navigationBarTitleText": "宿舍卫生检查",
+		"navigationBarBackgroundColor": "#ffffff",
+		"backgroundColor": "#f5f6f8"
+	},
+	"easycom": {
+		"autoscan": true,
+		"custom": {}
+	}
+}

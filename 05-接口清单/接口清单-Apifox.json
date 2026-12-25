@@ -1,0 +1,703 @@
+{
+  "info": {
+    "name": "校园宿舍卫生检查与扣分登记系统-后端接口",
+    "description": "Spring Boot 4.0.8 后端 19 个接口，可直接导入 Apifox / Postman v2.1。\n用法：改集合变量 baseUrl（默认 http://localhost:8080）→ 先跑「API-01 登录」，Tests 会自动把 data.token 写进集合变量 token → 其余接口自动带 Authorization: Bearer {{token}}。\n约定：所有接口 HTTP 状态码为 200，业务结果看 code（0 成功、400 参数错、401 未登录、403 越权、404 不存在、500 服务器错误）。\n登录后 token 8 小时有效，后端重启即失效，需重新登录。",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "认证",
+      "item": [
+        {
+          "name": "API-01 登录",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "账号密码登录，成功返回 token 与角色。集合已在 Tests 里自动把 data.token 写入变量 {{token}}。\n演示账号：admin / inspector1 / teacher1 / student1，密码均为 123456。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"inspector1\",\n  \"password\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var res = pm.response.json();",
+                  "if (res.code === 0) { pm.collectionVariables.set('token', res.data.token); console.log('token 已写入变量'); }",
+                  "pm.test('登录成功 code=0', function () { pm.expect(res.code).to.eql(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-02 退出登录",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "删除服务端内存里的 token，之后用同一 token 访问任何 /api/** 都会返回 code 401。"
+          }
+        }
+      ]
+    },
+    {
+      "name": "检查任务",
+      "item": [
+        {
+          "name": "API-03 我的检查任务",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/my",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "my"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "5"
+                }
+              ]
+            },
+            "description": "检查员看本人任务、管理员看全部；学生/辅导员调用返回 code 403。page 从 0 开始。"
+          }
+        },
+        {
+          "name": "API-04 任务下房间列表",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/1/rooms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "1",
+                "rooms"
+              ],
+              "query": [
+                {
+                  "key": "floor",
+                  "value": "1"
+                },
+                {
+                  "key": "roomNo",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "任务所属楼栋下的房间，可按楼层与房间号过滤；recordId 非空表示该房间在当前任务已打过分。"
+          }
+        }
+      ]
+    },
+    {
+      "name": "检查记录",
+      "item": [
+        {
+          "name": "API-05 检查记录列表",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/records",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "records"
+              ],
+              "query": [
+                {
+                  "key": "roomNo",
+                  "value": ""
+                },
+                {
+                  "key": "grade",
+                  "value": ""
+                },
+                {
+                  "key": "startDate",
+                  "value": ""
+                },
+                {
+                  "key": "endDate",
+                  "value": ""
+                },
+                {
+                  "key": "buildingId",
+                  "value": ""
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "5"
+                }
+              ]
+            },
+            "description": "条件查询 + 分页。数据范围由服务端按角色强制：学生本房间、检查员本人、辅导员本院系、管理员全校。"
+          }
+        },
+        {
+          "name": "API-06 记录详情",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/records/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "records",
+                "1"
+              ]
+            },
+            "description": "一次返回 record + 扣分明细 details + 申诉 appeals + 整改 rectifications。"
+          }
+        },
+        {
+          "name": "API-07 提交检查记录",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/records",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "records"
+              ]
+            },
+            "description": "得分与等级由服务端计算：100 − Σ扣分，A≥90 / B≥80 / C≥70 / D<70；单项扣分不得超过检查项 maxDeduct；同任务同房间唯一。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"taskId\": 2,\n  \"roomId\": 2,\n  \"remark\": \"复查：桌面已整理\",\n  \"roomPhoto\": \"/upload/20261224/demo.png\",\n  \"details\": [\n    {\n      \"itemId\": 5,\n      \"deductScore\": 3.0,\n      \"reason\": \"桌面仍有杂物\",\n      \"photoUrl\": \"/upload/20261224/demo.png\"\n    },\n    {\n      \"itemId\": 8,\n      \"deductScore\": 5.0,\n      \"reason\": \"洁具污垢\",\n      \"photoUrl\": null\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-08 编辑检查记录",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/records/6",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "records",
+                "6"
+              ]
+            },
+            "description": "仅 status=1（未发布）可改；先清旧明细再插新明细，重算得分与等级并回写房间 last_score。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"taskId\": 2,\n  \"roomId\": 2,\n  \"remark\": \"复查：桌面已整理\",\n  \"roomPhoto\": \"/upload/20261224/demo.png\",\n  \"details\": [\n    {\n      \"itemId\": 5,\n      \"deductScore\": 3.0,\n      \"reason\": \"桌面仍有杂物\",\n      \"photoUrl\": \"/upload/20261224/demo.png\"\n    },\n    {\n      \"itemId\": 8,\n      \"deductScore\": 5.0,\n      \"reason\": \"洁具污垢\",\n      \"photoUrl\": null\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-09 删除检查记录",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/records/6",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "records",
+                "6"
+              ]
+            },
+            "description": "仅草稿（status=1）可删，已下达整改的记录不允许删除。"
+          }
+        }
+      ]
+    },
+    {
+      "name": "上传",
+      "item": [
+        {
+          "name": "API-10 上传图片",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/upload",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "upload"
+              ]
+            },
+            "description": "multipart/form-data，字段名固定 file，只收 jpg/jpeg/png/gif/webp；返回 /upload/yyyyMMdd/xxx.png 相对路径。",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "",
+                  "description": "选择一张图片"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "统计与基础数据",
+      "item": [
+        {
+          "name": "API-11 排名统计",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/statistics/rank",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "statistics",
+                "rank"
+              ],
+              "query": [
+                {
+                  "key": "buildingId",
+                  "value": "1"
+                },
+                {
+                  "key": "weekNo",
+                  "value": "12"
+                }
+              ]
+            },
+            "description": "按楼栋与周次统计房间平均分并降序排名，返回 rank / roomNo / buildingName / avgScore / recordCount。"
+          }
+        },
+        {
+          "name": "API-12 检查项查询",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "卫生间"
+                }
+              ]
+            },
+            "description": "按类别条件查询启用中的检查项：床铺 / 地面 / 桌面 / 卫生间 / 安全隐患。"
+          }
+        },
+        {
+          "name": "API-18 楼栋列表",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/buildings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "buildings"
+              ]
+            },
+            "description": "供 App 下拉与看板筛选使用，返回 2 栋楼。"
+          }
+        }
+      ]
+    },
+    {
+      "name": "申诉",
+      "item": [
+        {
+          "name": "API-13 提交申诉",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appeals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "appeals"
+              ]
+            },
+            "description": "学生为本房间已发布记录申诉；一条记录只允许一次申诉；提交后记录转 status=3 申诉中。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recordId\": 2,\n  \"reason\": \"检查时已清空垃圾桶\",\n  \"evidenceUrl\": \"/upload/20261224/demo.png\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-14 复核申诉",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appeals/1/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "appeals",
+                "1",
+                "review"
+              ]
+            },
+            "description": "辅导员/管理员复核：handleResult 1 通过 / 2 部分通过 / 3 驳回；通过时按 cancelScore 扣减扣分并重算得分与等级。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"handleResult\": 2,\n  \"cancelScore\": 3.0,\n  \"reply\": \"经复核，地面垃圾一项由 5 分调整为 2 分\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "整改",
+      "item": [
+        {
+          "name": "API-15 下达整改",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rectifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rectifications"
+              ]
+            },
+            "description": "只对 C、D 等级记录下达；deadline 不能早于今天；初始 status=1 待整改。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recordId\": 2,\n  \"requireDesc\": \"清理地面垃圾并整理桌面，提交整改照片\",\n  \"deadline\": \"2026-12-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-16 提交整改材料",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rectifications/1/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rectifications",
+                "1",
+                "submit"
+              ]
+            },
+            "description": "学生（本房间）上传整改照片，status 由 1/4 → 2 已提交。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"submitPhoto\": \"/upload/20261224/demo.png\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-17 复检",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rectifications/1/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rectifications",
+                "1",
+                "verify"
+              ]
+            },
+            "description": "检查员复检：pass=true → 3 已通过；false → 回 1 待整改，可再次提交。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pass\": true,\n  \"verifyRemark\": \"已清理，通过\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "房间",
+      "item": [
+        {
+          "name": "API-19 房间成员",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rooms/2/students",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rooms",
+                "2",
+                "students"
+              ]
+            },
+            "description": "按房间查住宿学生，含寝室长标记 isLeader，详情页展示成员用。"
+          }
+        }
+      ]
+    }
+  ]
+}

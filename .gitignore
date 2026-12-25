@@ -1,0 +1,23 @@
+# 构建产物
+backend/target/
+*.class
+
+# 运行期上传的图片（数据库只存相对路径，图片不进仓库）
+backend/upload/
+
+# 真实配置：按任务书要求仓库只提交 application-example.properties
+backend/src/main/resources/application.properties
+backend/*.log
+
+# 前端依赖与 HBuilderX 产物
+frontend/node_modules/
+frontend/unpackage/
+frontend/.hbuilderx/
+
+# 本地工作目录与备份
+.docx_edit_work/
+
+# 系统文件
+Thumbs.db
+.DS_Store
+desktop.ini

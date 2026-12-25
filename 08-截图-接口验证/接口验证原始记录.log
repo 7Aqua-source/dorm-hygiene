@@ -1,0 +1,84 @@
+==== 0. 连通性与种子数据 ====
+[PASS] GET /health 连通性自检 -> code=0 msg=ok
+
+==== 1. 登录与鉴权（API-01、API-02） ====
+[PASS] 管理员登录，返回 token 与角色 4 -> code=0 msg=ok
+[PASS] 检查员登录，角色 2 -> code=0 msg=ok
+[PASS] 辅导员登录，角色 3，带出院系 -> code=0 msg=ok
+[PASS] 学生登录，角色 1，带出房间 102 -> code=0 msg=ok
+[PASS] 密码错误返回 401 -> code=401 msg=账号或密码错误
+[PASS] 账号为空触发 @Valid 校验，返回 400 -> code=400 msg=username 账号不能为空
+[PASS] 无 token 访问记录接口返回 401 -> code=401 msg=未登录或登录已过期
+
+==== 2. 检查任务与任务下房间（API-03、API-04） ====
+[PASS] 检查员查我的任务，共 3 条 -> code=0 msg=ok
+[PASS] 学生查任务列表被拒（403） -> code=403 msg=只有检查员或管理员可以查看检查任务
+[PASS] 任务 1 下房间 4 间 -> code=0 msg=ok
+[PASS] 按楼层+房间号条件查询（floor=1&roomNo=10）返回 2 间 -> code=0 msg=ok
+[PASS] 任务下房间：检查员查他人任务（403） -> code=403 msg=该任务不属于当前检查员
+[PASS] 任务不存在返回 404 -> code=404 msg=任务不存在
+
+==== 3. 检查记录查询（API-05、API-06） ====
+[PASS] 管理员看全校记录 5 条 -> code=0 msg=ok
+[PASS] 按等级过滤 grade=D 命中 1 条 -> code=0 msg=ok
+[PASS] 按房间号+日期区间过滤命中 1 条 -> code=0 msg=ok
+[PASS] 学生只看本房间（102）1 条 -> code=0 msg=ok
+[PASS] 辅导员只看本院系（计算机学院，房间 102）1 条 -> code=0 msg=ok
+[PASS] 检查员只看本人记录 5 条 -> code=0 msg=ok
+[PASS] 记录详情含 2 条扣分明细 -> code=0 msg=ok
+[PASS] 记录不存在返回 404 -> code=404 msg=检查记录不存在
+[PASS] 学生看他人房间记录被拒（403） -> code=403 msg=只能查看本房间的检查记录
+
+==== 4. 记录增删改与服务端算分（API-07、API-08、API-09，F13） ====
+[PASS] 新增记录：服务端算分 100-8=92，等级 A -> code=0 msg=ok
+[PASS] 同任务同房间重复提交被拒（400） -> code=400 msg=该任务下此房间已有检查记录，请直接编辑
+[PASS] 单项扣分超过上限（卫生间洁具最高 5 分）返回 400 -> code=400 msg=洁具不洁净 单项扣分不能超过 5 分
+[PASS] 扣分理由为空触发校验（400） -> code=400 msg=details[0].reason 扣分理由不能为空
+[PASS] 学生提交记录被拒（403） -> code=403 msg=只有检查员或管理员可以提交检查记录
+[PASS] 编辑未发布记录：重算 100-1=99，等级 A -> code=0 msg=ok
+[PASS] 编辑已发布记录（status=2）返回 400 -> code=400 msg=只有未发布（status=1）的记录可以编辑
+[PASS] 删除已发布记录（status=2）返回 400 -> code=400 msg=只有草稿状态（未发布）的记录可以删除
+[PASS] 删除草稿记录（id=4，status=1）成功 -> code=0 msg=ok
+[PASS] 重复删除同一记录返回 404 -> code=404 msg=检查记录不存在
+
+==== 5. 图片上传与静态访问（API-10，F12） ====
+[PASS] 上传 png 返回 /upload/ 相对路径 -> code=0 msg=ok
+[PASS] 上传后的图片可通过 /upload/** 直接访问（200） -> code=0 msg=HTTP 200
+[PASS] 上传非图片文件（.txt）被拒（400） -> code=400 msg=只允许上传 jpg / jpeg / png / gif / webp 图片
+
+==== 6. 排名统计与检查项（API-11、API-12） ====
+[PASS] 梅园 3 号楼排名返回 4 间房且降序 -> code=0 msg=ok
+[PASS] 按周次统计（weekNo=12）返回 3 间房 -> code=0 msg=ok
+[PASS] 检查项共 10 条 -> code=0 msg=ok
+[PASS] 按类别查询 category=卫生间 命中 2 条 -> code=0 msg=ok
+
+==== 7. 整改闭环（API-15 ~ API-17，F16、F17） ====
+[PASS] 对 A 档记录 1 下达整改被拒（400） -> code=400 msg=只有 C、D 等级的记录需要下达整改，当前等级为 A
+[PASS] 对 C 档记录 2 下达整改成功（status=1） -> code=0 msg=ok
+[PASS] 学生对他人房间整改任务提交材料被拒（403） -> code=403 msg=只能提交本房间的整改材料
+[PASS] 学生提交本房间整改材料成功（status=2） -> code=0 msg=ok
+[PASS] 检查员复检通过（status=3） -> code=0 msg=ok
+[PASS] 重复复检被拒（400） -> code=400 msg=只有已提交（status=2）的整改任务可以复检，当前 status=3
+[PASS] 整改任务列表可按状态过滤（status=1） -> code=0 msg=ok
+
+==== 8. 申诉闭环（API-13、API-14，F14、F15） ====
+[PASS] 学生对已发布记录 2 提交申诉成功 -> code=0 msg=ok
+[PASS] 同一记录重复申诉被拒（400） -> code=400 msg=只有已发布（status=2）的记录可以申诉，当前状态为 3
+[PASS] 检查员提交申诉被拒（403） -> code=403 msg=只有学生可以提交申诉
+[PASS] 学生复核申诉被拒（403） -> code=403 msg=只有辅导员或管理员可以复核申诉
+[PASS] 辅导员复核部分通过：撤销 3 分后 100-19=81，等级 B -> code=0 msg=ok
+[PASS] 复核后记录 2 得分重算为 81（B） -> code=0 msg=ok
+
+==== 9. 楼栋、房间成员与 Thymeleaf 看板（API-18、API-19、F22） ====
+[PASS] 楼栋列表 2 条 -> code=0 msg=ok
+[PASS] 房间 2 的成员 2 人，含寝室长 -> code=0 msg=ok
+[PASS] 房间不存在返回 404 -> code=404 msg=房间不存在
+[PASS] 看板页渲染成功且含记录表格 -> code=0 msg=HTTP 200
+[PASS] 看板条件查询 grade=D 只出现 D 档房间 201 -> code=0 msg=HTTP 200
+
+==== 10. 退出登录 ====
+[PASS] 退出登录成功 -> code=0 msg=ok
+[PASS] 退出后原 token 失效（401） -> code=401 msg=未登录或登录已过期
+
+============================================
+验证完成：通过 60 项，失败 0 项

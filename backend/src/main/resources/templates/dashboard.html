@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>宿舍卫生检查数据看板</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 24px;
+            font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+            background: #f4f6f9;
+            color: #1f2937;
+        }
+        h1 { font-size: 22px; margin: 0 0 4px; }
+        .sub { color: #6b7280; font-size: 13px; margin-bottom: 20px; }
+        .panel {
+            background: #fff;
+            border-radius: 10px;
+            padding: 16px 18px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
+            margin-bottom: 18px;
+        }
+        form.filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+        .field { display: flex; flex-direction: column; gap: 4px; }
+        .field label { font-size: 12px; color: #6b7280; }
+        select, input[type="date"] {
+            height: 34px;
+            padding: 0 8px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 13px;
+            background: #fff;
+        }
+        button {
+            height: 34px;
+            padding: 0 18px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: #fff;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        button:hover { background: #1d4ed8; }
+        a.reset { font-size: 13px; color: #2563eb; text-decoration: none; line-height: 34px; }
+        .cards { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+        .card {
+            flex: 1 1 130px;
+            background: #fff;
+            border-radius: 10px;
+            padding: 14px 16px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
+        }
+        .card .label { font-size: 12px; color: #6b7280; }
+        .card .value { font-size: 24px; font-weight: 600; margin-top: 6px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid #eef1f5; }
+        th { color: #6b7280; font-weight: 600; background: #fafbfc; }
+        tbody tr:hover { background: #f8fafc; }
+        .grade { display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center;
+                 border-radius: 50%; color: #fff; font-weight: 600; font-size: 12px; }
+        .grade-A { background: #16a34a; }
+        .grade-B { background: #2563eb; }
+        .grade-C { background: #f59e0b; }
+        .grade-D { background: #dc2626; }
+        .empty { padding: 30px; text-align: center; color: #9ca3af; }
+    </style>
+</head>
+<body>
+<h1>校园宿舍卫生检查 · 数据看板</h1>
+<div class="sub">数据来源：inspection_record 表，与 App 接口共用同一套查询（F22）</div>
+
+<div class="panel">
+    <form class="filters" method="get" th:action="@{/dashboard}">
+        <div class="field">
+            <label for="buildingId">楼栋</label>
+            <select id="buildingId" name="buildingId">
+                <option value="">全部楼栋</option>
+                <option th:each="b : ${buildings}"
+                        th:value="${b.buildingId}"
+                        th:text="${b.buildingName}"
+                        th:selected="${qBuildingId != null and qBuildingId == b.buildingId}">梅园 3 号楼</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="grade">卫生等级</label>
+            <select id="grade" name="grade">
+                <option value="">全部等级</option>
+                <option value="A" th:selected="${qGrade == 'A'}">A（≥90）</option>
+                <option value="B" th:selected="${qGrade == 'B'}">B（80—89）</option>
+                <option value="C" th:selected="${qGrade == 'C'}">C（70—79）</option>
+                <option value="D" th:selected="${qGrade == 'D'}">D（&lt;70）</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="startDate">开始日期</label>
+            <input type="date" id="startDate" name="startDate" th:value="${qStartDate}">
+        </div>
+        <div class="field">
+            <label for="endDate">结束日期</label>
+            <input type="date" id="endDate" name="endDate" th:value="${qEndDate}">
+        </div>
+        <button type="submit">查询</button>
+        <a class="reset" th:href="@{/dashboard}">重置</a>
+    </form>
+</div>
+
+<div class="cards">
+    <div class="card">
+        <div class="label">记录数</div>
+        <div class="value" th:text="${total}">0</div>
+    </div>
+    <div class="card">
+        <div class="label">平均得分</div>
+        <div class="value" th:text="${avgScore}">0.00</div>
+    </div>
+    <div class="card">
+        <div class="label">A 档</div>
+        <div class="value" th:text="${gradeCount['A']}">0</div>
+    </div>
+    <div class="card">
+        <div class="label">D 档（需整改）</div>
+        <div class="value" th:text="${gradeCount['D']}">0</div>
+    </div>
+</div>
+
+<div class="panel">
+    <table>
+        <thead>
+        <tr>
+            <th>记录号</th>
+            <th>楼栋</th>
+            <th>房间</th>
+            <th>任务</th>
+            <th>检查时间</th>
+            <th>得分</th>
+            <th>等级</th>
+            <th>状态</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="row : ${rows}">
+            <td th:text="${row['recordId']}">1</td>
+            <td th:text="${row['buildingName']}">梅园 3 号楼</td>
+            <td th:text="${row['roomNo']}">101</td>
+            <td th:text="${row['taskName']}">第 12 周常规检查</td>
+            <td th:text="${#temporals.format(row['checkTime'], 'yyyy-MM-dd HH:mm')}">2026-11-18 10:00</td>
+            <td th:text="${row['finalScore']}">92.00</td>
+            <td>
+                <span class="grade"
+                      th:classappend="'grade-' + ${row['grade']}"
+                      th:text="${row['grade']}">A</span>
+            </td>
+            <td th:text="${row['status']} == 1 ? '已提交' : (${row['status']} == 2 ? '已发布' : (${row['status']} == 3 ? '申诉中' : '已归档'))">已发布</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(rows)}">
+            <td colspan="8" class="empty">当前筛选条件下没有检查记录</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
