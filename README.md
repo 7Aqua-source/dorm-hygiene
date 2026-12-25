@@ -30,7 +30,7 @@ dorm-hygiene/
 ├── 05-接口清单/              19 条接口明细（含实测响应样例）+ 可导入 Apifox 的集合
 ├── 07-截图-App/             15 张 App 截图（按功能编号 F 命名）+ 截图清单
 ├── 08-截图-接口验证/         19 张按 API 编号命名的接口验证截图与验证记录
-└── 09-APK与录屏/            Android 安装包（14.37 MB，edu.nxu.dormhygiene）、实装截图、60 秒演示录屏
+└── 09-APK与录屏/            Android 安装包（14.37 MB，edu.nxu.dormhygiene）、实装截图、60 秒演示录屏、答辩演示脚本
 ```
 
 交付物归档时，`06-源代码/backend` 对应本仓库 `backend/`，`06-源代码/app` 对应 `frontend/`。
