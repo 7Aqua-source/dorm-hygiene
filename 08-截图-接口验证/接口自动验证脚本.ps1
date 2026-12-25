@@ -147,7 +147,9 @@ Write-Host "`n==== 8. 申诉闭环（API-13、API-14，F14、F15） ===="
 Check "学生对已发布记录 2 提交申诉成功" (Req POST "/api/appeals" $studentToken @{ recordId = 2; reason = "检查时已清空垃圾桶"; evidenceUrl = "/upload/demo.jpg" }) 0
 Check "同一记录重复申诉被拒（400）" (Req POST "/api/appeals" $studentToken @{ recordId = 2; reason = "再次申诉" }) 400
 Check "检查员提交申诉被拒（403）" (Req POST "/api/appeals" $inspToken @{ recordId = 3; reason = "越权测试" }) 403
-$appealId = (& "C:\Program Files\MySQL\mysql-8.4.13.1-winx64\bin\mysql.exe" --user=root --password=Wenliqi314159 --port=3306 --host=127.0.0.1 --database=train_12024242365 --skip-column-names --execute="SELECT MAX(appeal_id) FROM appeal WHERE record_id=2;" 2>$null)
+# 密码不写进脚本：运行前设 $env:DB_PASSWORD（与后端启动方式一致）
+$mysqlExe = "C:\Program Files\MySQL\mysql-8.4.13.1-winx64\bin\mysql.exe"
+$appealId = (& $mysqlExe --user=root --password=$env:DB_PASSWORD --port=3306 --host=127.0.0.1 --database=train_12024242365 --skip-column-names --execute="SELECT MAX(appeal_id) FROM appeal WHERE record_id=2;" 2>$null)
 Check "学生复核申诉被拒（403）" (Req PUT "/api/appeals/$appealId/review" $studentToken @{ handleResult = 1 }) 403
 $reviewed = Req PUT "/api/appeals/$appealId/review" $teacherToken @{ handleResult = 2; cancelScore = 3.0; reply = "经复核，地面垃圾一项由 5 分调整为 2 分" }
 Check "辅导员复核部分通过：撤销 3 分后 100-19=81，等级 B" $reviewed 0 { param($r) $r.data.status -eq 1 }
