@@ -21,11 +21,16 @@ dorm-hygiene/
 │   ├── src/main/resources/  schema.sql、data.sql、application-example.properties、templates/dashboard.html
 │   └── README.md            启动步骤、演示账号、踩坑记录
 ├── frontend/                uni-app 工程（7 个页面 / 3 个 TabBar / 2 个自定义组件）
-│   ├── api/                 11 个接口模块，函数与接口清单编号一一对应
+│   ├── api/                 8 个业务模块 + config.js（baseURL）+ request.js（请求封装）
 │   ├── components/          state-view（三态）、score-item（检查项）
 │   └── README.md            运行与联调说明
+├── 02-ER图/                 表结构级 E-R 图（含字段类型与主外键）、概念 E-R 图、schema.sql
+├── 03-原型/                 原型总览（P01—P08）、页面跳转关系图
+├── 04-功能架构图/           系统总体结构、功能模块划分
 ├── 05-接口清单/              19 条接口明细（含实测响应样例）+ 可导入 Apifox 的集合
-└── 08-截图-接口验证/         19 张按 API 编号命名的接口验证截图与验证记录
+├── 07-截图-App/             15 张 App 截图（按功能编号 F 命名）+ 截图清单
+├── 08-截图-接口验证/         19 张按 API 编号命名的接口验证截图与验证记录
+└── 09-APK与录屏/            操作演示录屏与 APK 说明
 ```
 
 交付物归档时，`06-源代码/backend` 对应本仓库 `backend/`，`06-源代码/app` 对应 `frontend/`。
